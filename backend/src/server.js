@@ -2,7 +2,7 @@ const http = require('http');
 const app = require('./app');
 const env = require('./config/env');
 const connectDB = require('./config/db');
-const { initSockets } = require('./sockets');
+const { initSockets } = require('./sockets');''
 
 const startServer = async () => {
   await connectDB();
