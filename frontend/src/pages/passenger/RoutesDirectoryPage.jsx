@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../services/api';
+import { useToast } from '../../context/ToastContext';
 import RouteMap from '../../components/RouteMap';
 import { formatCurrency, formatTime12h, todayISO } from '../../utils/formatters';
 
@@ -9,6 +10,7 @@ export default function RoutesDirectoryPage() {
   const [schedules, setSchedules] = useState([]);
   const [selected, setSelected] = useState(null);
   const [loading, setLoading] = useState(true);
+  const { toast } = useToast();
 
   useEffect(() => {
     Promise.all([api.get('/routes?activeOnly=true'), api.get('/schedules?activeOnly=true')])
@@ -18,6 +20,7 @@ export default function RoutesDirectoryPage() {
         setSchedules(sRes.data.schedules || []);
         if (list.length > 0) setSelected(list[0]);
       })
+      .catch((err) => toast.error(err.response?.data?.message || 'Failed to load routes'))
       .finally(() => setLoading(false));
   }, []);
 

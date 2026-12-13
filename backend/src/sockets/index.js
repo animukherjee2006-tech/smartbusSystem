@@ -4,9 +4,23 @@ const env = require('../config/env');
 let ioInstance = null;
 
 const initSockets = (httpServer) => {
+  const envOrigins = String(env.clientUrl || '')
+    .split(',')
+    .map((o) => o.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+
+  const allowedOrigins = Array.from(
+    new Set([
+      'http://localhost:5173',
+      'http://127.0.0.1:5173',
+      'https://smartbussystem-6zch.onrender.com',
+      ...envOrigins,
+    ])
+  );
+
   ioInstance = new Server(httpServer, {
     cors: {
-      origin: env.clientUrl,
+      origin: allowedOrigins,
       methods: ['GET', 'POST'],
       credentials: true,
     },

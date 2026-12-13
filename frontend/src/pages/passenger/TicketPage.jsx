@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Printer, Download, CheckCircle2, ArrowLeft, Bus } from 'lucide-react';
 import api from '../../services/api';
+import { useToast } from '../../context/ToastContext';
 import StatusBadge from '../../components/StatusBadge';
 import { formatCurrency, formatTime12h } from '../../utils/formatters';
 
@@ -10,6 +11,7 @@ export default function TicketPage() {
   const [booking, setBooking] = useState(null);
   const [payments, setPayments] = useState([]);
   const [loading, setLoading] = useState(true);
+  const { toast } = useToast();
 
   useEffect(() => {
     api
@@ -18,6 +20,7 @@ export default function TicketPage() {
         setBooking(res.data.booking);
         setPayments(res.data.payments || []);
       })
+      .catch((err) => toast.error(err.response?.data?.message || 'Failed to load ticket'))
       .finally(() => setLoading(false));
   }, [bookingId]);
 

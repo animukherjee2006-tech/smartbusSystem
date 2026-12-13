@@ -6,7 +6,13 @@ const ApiError = require('../utils/ApiError');
 const asyncHandler = require('../utils/asyncHandler');
 const { getIO } = require('../sockets');
 
-const todayDateString = () => new Date().toISOString().split('T')[0];
+const todayDateString = () => {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+};
 
 const populateTrip = (query) =>
   query
@@ -76,6 +82,7 @@ const searchTrips = asyncHandler(async (req, res) => {
   const matchingSchedules = schedules.filter((sch) => {
     if (!sch.busId || sch.busId.status !== 'active') return false;
     if (!sch.routeId || !sch.routeId.isActive) return false;
+    if (!sch.driverId) return false;
     if (source && destination) {
       return matchesRouteStops(sch.routeId, source, destination);
     }

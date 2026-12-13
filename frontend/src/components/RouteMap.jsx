@@ -55,7 +55,10 @@ export default function RouteMap({
     layerGroupRef.current = L.layerGroup().addTo(map);
     mapRef.current = map;
 
+    const timer = setTimeout(() => map.invalidateSize(), 150);
+
     return () => {
+      clearTimeout(timer);
       map.remove();
       mapRef.current = null;
       layerGroupRef.current = null;

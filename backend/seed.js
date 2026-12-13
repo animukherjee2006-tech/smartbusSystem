@@ -17,7 +17,7 @@ const formatDate = (date) => date.toISOString().split('T')[0];
 const seed = async () => {
   await connectDB();
 
-  console.log('Clearing existing development data...');
+  console.log('Clearing existing demo transit data (preserving custom user accounts)...');
   await Promise.all([
     LiveLocation.deleteMany({}),
     Payment.deleteMany({}),
@@ -28,7 +28,7 @@ const seed = async () => {
     Bus.deleteMany({}),
     Route.deleteMany({}),
     Stop.deleteMany({}),
-    User.deleteMany({}),
+    User.deleteMany({ email: { $regex: /@durgapurtransit\.demo$/i } }),
   ]);
 
   console.log('Creating development/demo user accounts...');

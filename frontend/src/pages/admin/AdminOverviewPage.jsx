@@ -20,6 +20,7 @@ import {
   CartesianGrid,
 } from 'recharts';
 import api from '../../services/api';
+import { useToast } from '../../context/ToastContext';
 import { CardSkeleton } from '../../components/LoadingSkeleton';
 import StatusBadge from '../../components/StatusBadge';
 import { formatCurrency } from '../../utils/formatters';
@@ -28,12 +29,16 @@ export default function AdminOverviewPage() {
   const [data, setData] = useState(null);
   const [recentBookings, setRecentBookings] = useState([]);
   const [loading, setLoading] = useState(true);
+  const { toast } = useToast();
 
   useEffect(() => {
     Promise.all([api.get('/reports/overview'), api.get('/bookings')])
       .then(([repRes, bookRes]) => {
         setData(repRes.data);
         setRecentBookings((bookRes.data.bookings || []).slice(0, 6));
+      })
+      .catch((err) => {
+        toast.error(err.response?.data?.message || 'Failed to load admin overview');
       })
       .finally(() => setLoading(false));
   }, []);

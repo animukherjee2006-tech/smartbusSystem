@@ -49,7 +49,10 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     refreshMe();
-  }, [refreshMe]);
+    const handleUnauth = () => clearSession();
+    window.addEventListener('auth:unauthorized', handleUnauth);
+    return () => window.removeEventListener('auth:unauthorized', handleUnauth);
+  }, [refreshMe, clearSession]);
 
   const login = async (credentials) => {
     const { data } = await api.post('/auth/login', credentials);

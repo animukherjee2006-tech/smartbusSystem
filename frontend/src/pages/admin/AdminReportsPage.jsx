@@ -11,17 +11,20 @@ import {
   CartesianGrid,
 } from 'recharts';
 import api from '../../services/api';
+import { useToast } from '../../context/ToastContext';
 import { CardSkeleton } from '../../components/LoadingSkeleton';
 import { formatCurrency } from '../../utils/formatters';
 
 export default function AdminReportsPage() {
   const [report, setReport] = useState(null);
   const [loading, setLoading] = useState(true);
+  const { toast } = useToast();
 
   useEffect(() => {
     api
       .get('/reports/overview')
       .then((res) => setReport(res.data))
+      .catch((err) => toast.error(err.response?.data?.message || 'Failed to load reports'))
       .finally(() => setLoading(false));
   }, []);
 
